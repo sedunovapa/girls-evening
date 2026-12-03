@@ -292,11 +292,10 @@ function pickQuestions(count) {
   let pool = questions.filter((q) => !seen.includes(q.id));
   if (pool.length < count) {
     seen = [];
+    saveSeen(seen);
     pool = questions.slice();
   }
-  const picked = shuffle(pool).slice(0, count);
-  saveSeen(seen.concat(picked.map((q) => q.id)));
-  return picked;
+  return shuffle(pool).slice(0, count);
 }
 
 const CARDS_PER_DEAL = 50;
@@ -342,6 +341,11 @@ function scatter() {
   });
 }
 
+function markSeen(id) {
+  const seen = loadSeen();
+  if (!seen.includes(id)) saveSeen(seen.concat(id));
+}
+
 function fillFront(id) {
   const question = byId.get(id);
   symbolsEl.textContent = question.icon;
@@ -357,6 +361,7 @@ function openCard(card) {
   if (activeCard) return;
   activeCard = card;
   card.classList.add('is-used');
+  markSeen(Number(card.dataset.id));
 
   const rect = card.getBoundingClientRect();
   const width = Math.min(320, window.innerWidth - 48);
